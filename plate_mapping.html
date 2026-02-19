@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>24WP → 96WP Inner 60 Well Mapping</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0f1117;
+    color: #e4e4e7;
+    min-height: 100vh;
+    padding: 32px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #fff;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: #71717a;
+    margin-bottom: 28px;
+  }
+
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: flex-start;
+  }
+
+  .section {
+    background: #18181b;
+    border: 1px solid #27272a;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #a1a1aa;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .plate-grid {
+    display: inline-grid;
+    gap: 3px;
+  }
+
+  .well {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    font-weight: 500;
+    cursor: default;
+    transition: all 0.15s ease;
+    border: 1.5px solid transparent;
+  }
+
+  .well:hover {
+    transform: scale(1.15);
+    z-index: 10;
+    box-shadow: 0 0 12px rgba(255,255,255,0.15);
+  }
+
+  /* 24WP Colors */
+  .plate1 { background: #1e3a5f; color: #60a5fa; border-color: #2563eb33; }
+  .plate1:hover { border-color: #60a5fa; }
+  .plate2 { background: #1a3f2e; color: #4ade80; border-color: #16a34a33; }
+  .plate2:hover { border-color: #4ade80; }
+  .plate3-used { background: #4a2040; color: #f472b6; border-color: #db277733; }
+  .plate3-used:hover { border-color: #f472b6; }
+  .plate3-unused { background: #27272a; color: #52525b; border-color: #3f3f4633; opacity: 0.5; }
+
+  .well-edge { background: #1c1c20; color: #3f3f46; border-color: #27272a; }
+  .well-empty { background: transparent; border: 1.5px dashed #27272a; color: #3f3f46; }
+
+  /* Row/Col headers */
+  .header-cell {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: #52525b;
+  }
+
+  .arrow-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 4px;
+    align-self: center;
+  }
+
+  .arrow {
+    font-size: 28px;
+    color: #52525b;
+  }
+
+  .arrow-label {
+    font-size: 10px;
+    color: #52525b;
+    text-align: center;
+    writing-mode: vertical-rl;
+    letter-spacing: 1px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #a1a1aa;
+  }
+
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .source-plates {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .source-plate-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .plate-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    width: 80px;
+    text-align: right;
+  }
+
+  .note-box {
+    background: #1c1917;
+    border: 1px solid #422006;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #fbbf24;
+    line-height: 1.6;
+    max-width: 680px;
+  }
+
+  .note-box strong { color: #fde68a; }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #27272a;
+    color: #a1a1aa;
+    font-size: 10px;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+
+  .combined-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #52525b;
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  .bracket {
+    font-size: 10px;
+    color: #52525b;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .divider {
+    width: 1px;
+    background: #27272a;
+    align-self: stretch;
+    margin: 0 6px;
+  }
+
+  .flow-section {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .step-header {
+    font-size: 12px;
+    font-weight: 600;
+    color: #d4d4d8;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<h1>24-Well → 96-Well Plate Mapping</h1>
+<p class="subtitle">3× 24WP rotated 90° → combined 6×12 → trimmed to inner 60 wells (6×10) of 96WP</p>
+
+<div class="layout">
+
+  <!-- STEP 1: Source 24WPs rotated -->
+  <div class="section">
+    <div class="section-title">
+      <span class="step-num">1</span> Source 24WPs (rotated 90°)
+      <span class="badge" style="background:#27272a; color:#a1a1aa;">each becomes 6×4</span>
+    </div>
+    <div class="source-plates" id="source-plates"></div>
+  </div>
+
+  <div class="arrow-section">
+    <div class="arrow">→</div>
+    <div class="arrow-label">COMBINE</div>
+  </div>
+
+  <!-- STEP 2: Combined 6x12 -->
+  <div class="section">
+    <div class="section-title">
+      <span class="step-num">2</span> Combined layout
+      <span class="badge" style="background:#27272a; color:#a1a1aa;">6×12 → trim to 6×10</span>
+    </div>
+    <div id="combined-grid"></div>
+    <div class="combined-label">← Plate 1 (cols 1–4) →← Plate 2 (cols 5–8) →← Plate 3 (cols 9–10 used | 11–12 dropped) →</div>
+  </div>
+
+  <div class="arrow-section">
+    <div class="arrow">→</div>
+    <div class="arrow-label">MAP</div>
+  </div>
+
+  <!-- STEP 3: 96WP -->
+  <div class="section">
+    <div class="section-title">
+      <span class="step-num">3</span> 96-Well Plate
+      <span class="badge" style="background:#27272a; color:#a1a1aa;">inner 60 wells filled</span>
+    </div>
+    <div id="plate96-grid"></div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#1e3a5f; border: 1px solid #2563eb55;"></div> Plate 1 (24 wells)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#1a3f2e; border: 1px solid #16a34a55;"></div> Plate 2 (24 wells)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#4a2040; border: 1px solid #db277755;"></div> Plate 3 — used (12 wells)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#27272a; border: 1px solid #3f3f4633; opacity:0.5"></div> Plate 3 — unused (12 wells)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#1c1c20; border: 1px solid #27272a;"></div> Edge wells (empty)</div>
+</div>
+
+<div class="note-box">
+  <strong>Summary:</strong> Each 24WP (4r × 6c) is rotated 90° → 6r × 4c. Three plates placed side-by-side give 6 × 12 = 72 positions.
+  Columns 1–10 (60 wells) map to the inner wells of 96WP (rows B–G, columns 2–11). The last 2 columns (12 wells from Plate 3) are dropped.<br><br>
+  <strong>Well counts:</strong> Plate 1 → 24 wells &nbsp;|&nbsp; Plate 2 → 24 wells &nbsp;|&nbsp; Plate 3 → 12 of 24 wells used &nbsp;|&nbsp; <strong>Total: 60 conditions</strong>
+</div>
+
+<script>
+// Well naming helpers
+const rows24 = ['A','B','C','D'];
+const cols24 = [1,2,3,4,5,6];
+const rows96 = ['A','B','C','D','E','F','G','H'];
+const cols96 = Array.from({length:12}, (_,i) => i+1);
+
+// After 90° CW rotation of a 4×6 plate → 6×4
+// Original (r,c) in 4×6 → rotated position in 6×4: new_row = c, new_col = (3-r)
+// So for 6 rows (0-5) and 4 cols (0-3):
+// rotated[new_r][new_c] = original[3-new_c][new_r]
+function getRotatedWellName(plateNum, row6, col4) {
+  // row6: 0-5 (row in rotated plate), col4: 0-3 (col in rotated plate)
+  // original row = 3 - col4, original col = row6
+  const origRow = 3 - col4;
+  const origCol = row6;
+  return `${rows24[origRow]}${cols24[origCol]}`;
+}
+
+// Build source plates (rotated)
+const sourcePlatesDiv = document.getElementById('source-plates');
+const plateClasses = ['plate1', 'plate2', 'plate3-used'];
+const plateNames = ['Plate 1', 'Plate 2', 'Plate 3'];
+const plateColors = ['#60a5fa', '#4ade80', '#f472b6'];
+
+for (let p = 0; p < 3; p++) {
+  const row = document.createElement('div');
+  row.className = 'source-plate-row';
+
+  const label = document.createElement('div');
+  label.className = 'plate-label';
+  label.style.color = plateColors[p];
+  label.textContent = plateNames[p];
+  row.appendChild(label);
+
+  const grid = document.createElement('div');
+  grid.className = 'plate-grid';
+  grid.style.gridTemplateColumns = 'repeat(4, 34px)';
+
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 4; c++) {
+      const well = document.createElement('div');
+      well.className = `well ${plateClasses[p]}`;
+      well.textContent = getRotatedWellName(p, r, c);
+      well.title = `${plateNames[p]}: ${getRotatedWellName(p, r, c)} (rotated pos: r${r+1}c${c+1})`;
+      grid.appendChild(well);
+    }
+  }
+
+  row.appendChild(grid);
+  sourcePlatesDiv.appendChild(row);
+}
+
+// Build combined 6×12 grid
+const combinedDiv = document.getElementById('combined-grid');
+const combinedGrid = document.createElement('div');
+combinedGrid.className = 'plate-grid';
+combinedGrid.style.gridTemplateColumns = `repeat(13, 34px)`; // 1 header + 12 cols
+
+// Column headers
+const emptyH = document.createElement('div');
+emptyH.className = 'header-cell';
+combinedGrid.appendChild(emptyH);
+for (let c = 1; c <= 12; c++) {
+  const h = document.createElement('div');
+  h.className = 'header-cell';
+  h.textContent = c;
+  if (c > 10) h.style.color = '#3f3f46';
+  combinedGrid.appendChild(h);
+}
+
+const combinedRows = ['1','2','3','4','5','6'];
+for (let r = 0; r < 6; r++) {
+  // Row header
+  const rh = document.createElement('div');
+  rh.className = 'header-cell';
+  rh.textContent = combinedRows[r];
+  combinedGrid.appendChild(rh);
+
+  for (let c = 0; c < 12; c++) {
+    const well = document.createElement('div');
+    const plateIdx = Math.floor(c / 4); // 0, 1, 2
+    const colInPlate = c % 4;
+    const wellName = getRotatedWellName(plateIdx, r, colInPlate);
+
+    if (c < 4) {
+      well.className = 'well plate1';
+    } else if (c < 8) {
+      well.className = 'well plate2';
+    } else if (c < 10) {
+      well.className = 'well plate3-used';
+    } else {
+      well.className = 'well plate3-unused';
+    }
+
+    well.textContent = wellName;
+    const pName = c < 4 ? 'P1' : c < 8 ? 'P2' : 'P3';
+    well.title = `${pName}:${wellName} → combined col ${c+1}`;
+    combinedGrid.appendChild(well);
+  }
+}
+combinedDiv.appendChild(combinedGrid);
+
+// Build 96WP grid
+const plate96Div = document.getElementById('plate96-grid');
+const grid96 = document.createElement('div');
+grid96.className = 'plate-grid';
+grid96.style.gridTemplateColumns = `repeat(13, 34px)`;
+
+// Column headers
+const emptyH2 = document.createElement('div');
+emptyH2.className = 'header-cell';
+grid96.appendChild(emptyH2);
+for (let c = 1; c <= 12; c++) {
+  const h = document.createElement('div');
+  h.className = 'header-cell';
+  h.textContent = c;
+  grid96.appendChild(h);
+}
+
+for (let r = 0; r < 8; r++) {
+  const rh = document.createElement('div');
+  rh.className = 'header-cell';
+  rh.textContent = rows96[r];
+  grid96.appendChild(rh);
+
+  for (let c = 0; c < 12; c++) {
+    const well = document.createElement('div');
+    const isInner = (r >= 1 && r <= 6) && (c >= 1 && c <= 10);
+
+    if (isInner) {
+      // Map: inner row index (0-5) = r-1, inner col index (0-9) = c-1
+      const innerR = r - 1;
+      const innerC = c - 1;
+      const plateIdx = Math.floor(innerC / 4);
+      const colInPlate = innerC % 4;
+      const wellName = getRotatedWellName(plateIdx, innerR, colInPlate);
+
+      if (innerC < 4) {
+        well.className = 'well plate1';
+      } else if (innerC < 8) {
+        well.className = 'well plate2';
+      } else {
+        well.className = 'well plate3-used';
+      }
+      well.textContent = wellName;
+      const pName = innerC < 4 ? 'P1' : innerC < 8 ? 'P2' : 'P3';
+      well.title = `96WP ${rows96[r]}${c+1} ← ${pName}:${wellName}`;
+    } else {
+      well.className = 'well well-edge';
+      well.textContent = `${rows96[r]}${c+1}`;
+      well.title = `${rows96[r]}${c+1} — edge (empty)`;
+    }
+    grid96.appendChild(well);
+  }
+}
+plate96Div.appendChild(grid96);
+</script>
+
+</body>
+</html>
